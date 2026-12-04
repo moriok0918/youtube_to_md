@@ -1,0 +1,131 @@
+# YouTube Transcript to Drive (Japanese)
+
+## Prepare and verify the video
+
+- Take the YouTube URL from the user and extract the video ID from it.
+
+- Default the transcript language to Japanese for every run.
+
+- Use English only when the user explicitly asks for English in that run, and never switch to English on your own.
+
+- Open the video in a live browser with `browser.browse` and confirm the page plays without a private, age restricted or deleted error.
+
+- Record the full title, the channel name, the duration and the chapter list from the description.
+
+- Check the player settings and continue only when the audio track shows Japanese as the original language.
+
+- Stop and tell the user when the original audio is not Japanese and they did not ask for another language.
+
+## Get the transcript
+
+- Open the transcript panel from the description area and select the Japanese transcript, including the auto generated one.
+
+- Extract the full transcript with its timestamps and keep the raw text unchanged as the working source.
+
+- Fall back to the Wave transcript tool at https://wave.co/ja/tools/youtube-transcript only when the YouTube transcript panel is unavailable.
+
+- Set the Wave language to Japanese explicitly before fetching, because leaving the language unset returned an English transcript in testing on 2026-12-04.
+
+- Respect the Wave limit of 30 uses per browser per day and tell the user when that limit blocks the fallback.
+
+- Download the Wave txt in the cloud browser, because the device browser download on 2026-12-04 produced a file that could not be read and was discarded, while the cloud browser download returned a readable file.
+
+- Prefer the Wave Japanese transcript over the YouTube panel text when both are available, because the Wave version on the 2026-12-04 test run carried far fewer systematic errors than the panel text.
+
+- Skip the direct `youtube-transcript-api` route from this machine, because a test on 2026-12-04 failed with a proxy connection error before any transcript data returned.
+
+- Stop and tell the user when the video has no captions, is private or is age restricted, instead of inventing a transcript.
+
+## Proofread the transcript
+
+- Proofread every transcript before saving it, because Japanese auto generated captions on the test video carried an error in roughly every one to two lines.
+
+- Load the known error patterns from [references/proofreading-dictionary.md](references/proofreading-dictionary.md) and check each pattern against its context before replacing anything.
+
+- Replace a word only when the surrounding sentence, the video title, the description or an on screen caption supports the correction.
+
+- Check proper nouns against the channel name, the video title, the description and on screen text, and fix names that the captions split, shorten or never render correctly.
+
+- Check every number against its context, nearby calculations and on screen slides, because caption errors in numbers change the facts.
+
+- Mark a number or name you cannot verify with [要確認] in the text and list it in the proofreading log, instead of silently changing it or dropping it.
+
+- Join the short caption chunks into sentences, repair punctuation, remove stray spaces inside words and break the text into paragraphs at chapter boundaries.
+
+- Keep timestamps at the start of each paragraph when the user wants them, and remove them only when the user asks for plain text.
+
+- Write a short proofreading log that lists each correction you made and each item you flagged, and keep the log with the working files rather than inside the transcript.
+
+- Never add content the speaker did not say, and never present the proofread text as error free when flagged items remain.
+
+## Write the commentary markdown
+
+- Write a commentary markdown file from the proofread transcript as a standard output of every run, alongside the txt file.
+
+- Name the file with the full video title and the .md extension, and save it under `~/workspace/transcripts/`.
+
+- Start the file with a topic tag line such as #投資, a blank line, a date line in the form date: YYYY-MM-DD, a URL line with the video URL the user gave, a blank line, a separator line of 43 ━ characters, a blank line, and the heading Muse の回答.
+
+- Open the commentary with the conclusion first, stating the speaker's central claim in bold before any detail.
+
+- Follow the flow of the video in time order after the opening, and give each chapter a heading that names its content and carries its start timestamp.
+
+- Keep paragraphs short, put the key claims in bold, and carry numbers inside the narrative instead of isolating them in tables in the main body.
+
+- Write the casual chat chapters briefly and keep promotions and self introductions to the minimum a reader needs for context.
+
+- Paraphrase in your own words and keep any direct quote from the transcript to a short phrase.
+
+- Cross check every number and proper noun in the commentary against the proofread transcript before using it, including numbers that arrive in a draft from the user or from another AI.
+
+- Correct an error in the commentary when evidence inside the video supports the correction, such as a later restatement, an on screen caption or a calculation that only works one way, and record the correction and its grounds in the proofreading log.
+
+- Fill a gap that a calculation can restore only as a labelled calculated value, and say plainly that the speaker did not state that number.
+
+- Present a claim that no outside source can verify, such as the contents of a private institutional report, as the speaker's claim, attributed to the speaker in the narrative, and note it as unverified in the proofreading log.
+
+- Leave out any passage that cannot be reconstructed, instead of inventing text for it, and record it as unused in the proofreading log.
+
+- End the commentary with the narrative body. Do not append a table of key numbers, a glossary, an evaluation of the speaker's claims or a verification memo, because the user found those sections unnecessary on 2026-12-04 and removed them from the standard format.
+
+- Record in the proofreading log, for every [要確認] item, how the commentary handled it and on what evidence, so the audit trail lives in the log instead of in the commentary file.
+
+## Save to Google Drive
+
+- Save the proofread transcript as a txt file under `~/workspace/transcripts/` with a file name built from the video title, the video ID and the language code ja.
+
+- Save the commentary markdown under `~/workspace/transcripts/` as well, and update the existing Drive file in place when a version of it already exists, so its link stays the same.
+
+- Upload the txt file and the commentary markdown file to Google Drive with the Google Drive connector, following [Google Drive](/opt/hatch/connectors/google_drive/CONNECTOR.md) for the upload command and its approval flow.
+
+- Place the file in the folder the user named, and use the Drive root when they named none.
+
+- Read the uploaded file back with a Drive get call and confirm its name and link before reporting success.
+
+## Report the result
+
+- Report the video title, the transcript language, the Drive file names and the Drive links the get calls returned, for both the txt file and the commentary markdown file.
+
+- Summarize the proofreading with the number of corrections made and the number of items flagged as [要確認].
+
+- Name any flagged number or proper noun the user should check first.
+
+## Available connectors
+
+- [Google Drive](/opt/hatch/connectors/google_drive/CONNECTOR.md) for uploading the finished txt file and reading back its name and link.
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+
+## Websites
+
+- [YouTube](https://www.youtube.com/) for the video page, the player language check and the transcript panel. Carry the exact video URL into the browser task and verify the title, channel and audio track there.
+
+- [Wave YouTube transcript tool](https://wave.co/ja/tools/youtube-transcript) for the fallback transcript download in txt or srt form. Carry the video URL and set the language to Japanese explicitly before fetching.
+
+## Alternatives for better results
+
+- Ask the user for a preferred spelling list when they run this skill often for one channel, and add their confirmed spellings to the proofreading dictionary.
+
+- Save both the raw transcript and the proofread transcript when the user wants to audit the corrections later.
