@@ -86,7 +86,7 @@
 
 - Leave out any passage that cannot be reconstructed, instead of inventing text for it, and record it as unused in the proofreading log.
 
-- End the commentary with the narrative body. Do not append a table of key numbers, a glossary, an evaluation of the speaker's claims or a verification memo, because the user found those sections unnecessary on 2026-12-04 and removed them from the standard format.
+- End the commentary with the narrative body, followed by a blank line and a final separator line of 43 ━ characters (━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━) as the very last line of the file. Do not append a table of key numbers, a glossary, an evaluation of the speaker's claims or a verification memo after or before that separator, because the user found those sections unnecessary on 2026-12-04 and removed them from the standard format.
 
 - Record in the proofreading log, for every [要確認] item, how the commentary handled it and on what evidence, so the audit trail lives in the log instead of in the commentary file.
 
