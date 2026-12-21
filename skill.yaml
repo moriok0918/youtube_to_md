@@ -1,5 +1,5 @@
 name: "youtube_transcript_to_drive"
-title: "YouTube Transcript to Drive (Japanese commentary)"
-description: "Transcribe a Japanese or English YouTube video in its original language into a proofread txt file and a Japanese narrative commentary markdown that ends with a separator line and no appendix, and save both to Google Drive."
+title: "YouTube to Japanese Commentary Markdown"
+description: "Transcribe a Japanese or English YouTube video in its original language, proofread it locally, and deliver only a Japanese narrative commentary markdown as a chat attachment: a single .md file for one video, or a zip of markdown files for several."
 category: "Work and knowledge"
 include_in_prompt: true

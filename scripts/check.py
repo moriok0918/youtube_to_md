@@ -4,7 +4,7 @@
 Verifies that README.md, SKILL.md and skill.yaml agree on the standard
 format: separator length, no appendix / verification sections, multi-URL
 handling, file-name sanitization, date and tag rules, proofreading-log
-placement, and in-place Drive updates.
+placement, and chat-attachment delivery (single .md or zip).
 """
 
 import pathlib
@@ -80,9 +80,15 @@ require(skill, "by default", "SKILL.md")
 require(skill, "_proofreading-log.md", "SKILL.md")
 require(readme, "_proofreading-log.md", "README.md")
 
-# Both txt and markdown update existing Drive files in place.
-require(skill, "update it in place", "SKILL.md")
-require(skill, "update the existing Drive file in place", "SKILL.md")
+# Delivery is commentary markdown only, attached in chat; no Google Drive.
+require(skill, "Deliver the commentary markdown only", "SKILL.md")
+require(skill, "youtube-md_YYYY-MM-DD.zip", "SKILL.md")
+require(skill, "Do not save anything to Google Drive", "SKILL.md")
+require(readme, "チャット添付", "README.md")
+require(readme, "成果物は解説Markdownのみ", "README.md")
+require(skill_yaml, "chat attachment", "skill.yaml")
+forbid(skill, "Save to Google Drive", "SKILL.md")
+forbid(readme, "Google Driveへ保存され", "README.md")
 
 # The dictionary must keep its candidate-only warning.
 require(dictionary, "candidate only", "references/proofreading-dictionary.md")

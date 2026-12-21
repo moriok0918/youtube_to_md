@@ -1,4 +1,4 @@
-# YouTube Transcript to Drive (Japanese commentary)
+# YouTube to Japanese Commentary Markdown
 
 ## Prepare and verify the video
 
@@ -56,7 +56,7 @@
 
 - Keep timestamps at the start of each paragraph by default, and remove them only when the user asks for plain text without timestamps.
 
-- Write a short proofreading log that lists each correction you made and each item you flagged. Save it locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_proofreading-log.md`, keep it out of the transcript itself, and do not upload it to Google Drive unless the user asks for it.
+- Write a short proofreading log that lists each correction you made and each item you flagged. Save it locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_proofreading-log.md`, keep it out of the transcript itself, and do not deliver it to the user unless they ask for it.
 
 - Never add content the speaker did not say, and never present the proofread text as error free when flagged items remain.
 
@@ -92,23 +92,23 @@
 
 - Record in the proofreading log, for every [要確認] item, how the commentary handled it and on what evidence, so the audit trail lives in the log instead of in the commentary file.
 
-## Save to Google Drive
+## Deliver the commentary markdown
 
 - Create `~/workspace/transcripts/` first when it does not exist.
 
-- Save the proofread transcript as a txt file under `~/workspace/transcripts/` with a file name built from the sanitized video title, the video ID and the transcript language code (ja for Japanese, en for English). When a Drive file for the same video already exists, update it in place so its link stays the same, as with the commentary markdown below.
+- Save the proofread transcript as a txt file under `~/workspace/transcripts/` with a file name built from the sanitized video title, the video ID and the transcript language code (ja for Japanese, en for English). The txt, the raw transcript and the proofreading log are local working files only; do not deliver them unless the user asks for them.
 
-- Save the commentary markdown under `~/workspace/transcripts/` as well, and update the existing Drive file in place when a version of it already exists, so its link stays the same.
+- Save the commentary markdown under `~/workspace/transcripts/`, and copy the deliverable into `~/workspace/your_files/` so it also appears in the Library for download. When a file with the same name already exists in `~/workspace/your_files/`, check its URL line: overwrite it only when it is the same video, and append `_<video ID>` before the .md extension when it belongs to a different video.
 
-- Upload the txt file and the commentary markdown file to Google Drive with the Google Drive connector, following [Google Drive](/opt/hatch/connectors/google_drive/CONNECTOR.md) for the upload command and its approval flow.
+- Deliver the commentary markdown only, as a chat attachment the user can download in the Muse UI. Do not save anything to Google Drive.
 
-- Place the file in the folder the user named, and use the Drive root when they named none.
+- When exactly one video succeeded, attach its .md file as-is. When two or more succeeded, pack only their commentary markdown files into a single flat zip named `youtube-md_YYYY-MM-DD.zip` (the creation date in the user's local timezone; append `_HHMMSS` when that name already exists in `~/workspace/your_files/`), place the zip in `~/workspace/your_files/`, verify its file list before attaching, and attach the zip instead of the individual files. Inside the zip, keep each file's commentary name, appending `_<video ID>` where names would collide.
 
-- Read the uploaded file back with a Drive get call and confirm its name and link before reporting success.
+- When no video succeeded, attach nothing and report the reason for each skipped video.
 
 ## Report the result
 
-- Report the video title, the transcript language, that the commentary is in Japanese, the Drive file names and the Drive links the get calls returned, for both the txt file and the commentary markdown file. For a multi-URL batch, report each processed video this way and list each skipped video with its reason.
+- Report the video title, the transcript language, that the commentary is in Japanese, and the name of the attached file (the .md file, or the zip and the markdown files inside it). For a multi-URL batch, report each processed video this way and list each skipped video with its reason.
 
 - Summarize the proofreading with the number of corrections made and the number of items flagged as [要確認].
 
@@ -116,9 +116,7 @@
 
 ## Available connectors
 
-- [Google Drive](/opt/hatch/connectors/google_drive/CONNECTOR.md) for uploading the finished txt file and reading back its name and link.
-
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+- No connector is needed for delivery: the commentary markdown is attached in chat and copied to `~/workspace/your_files/` for the Library. Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills when a run needs something else.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
 
@@ -132,4 +130,4 @@
 
 - Ask the user for a preferred spelling list when they run this skill often for one channel, and add their confirmed spellings to the proofreading dictionary.
 
-- Save both the raw transcript and the proofread transcript when the user wants to audit the corrections later. Keep the raw transcript locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_raw.txt` and do not upload it to Google Drive unless the user asks for it.
+- Save both the raw transcript and the proofread transcript when the user wants to audit the corrections later. Keep the raw transcript locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_raw.txt` and do not deliver it unless the user asks for it.
