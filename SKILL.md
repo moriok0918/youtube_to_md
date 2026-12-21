@@ -1,38 +1,38 @@
-# YouTube Transcript to Drive (Japanese)
+# YouTube Transcript to Drive (Japanese commentary)
 
 ## Prepare and verify the video
 
 - Take the YouTube URL from the user and extract the video ID from it.
 
-- When the user gives multiple URLs, process them one at a time in the order given. Skip only a video that fails the eligibility checks below (non-Japanese original audio, no captions, private, age restricted or deleted), report the reason for that one video, and continue with the rest instead of stopping the whole batch.
+- When the user gives multiple URLs, process them one at a time in the order given. Skip only a video that fails the eligibility checks below (original audio in a language other than Japanese or English, no captions, private, age restricted or deleted), report the reason for that one video, and continue with the rest instead of stopping the whole batch.
 
-- Default the transcript language to Japanese for every run.
+- Support Japanese and English original audio. Take the transcript in the video's original language, and always write the commentary markdown in Japanese, whatever the video's language.
 
-- Use English only when the user explicitly asks for English in that run, and never switch to English on your own.
+- For a video whose original audio is neither Japanese nor English, proceed only when the user explicitly asks for that language in that run, and still write the commentary in Japanese unless the user asks for another commentary language.
 
 - Open the video in a live browser with `browser.browse` and confirm the page plays without a private, age restricted or deleted error.
 
 - Record the full title, the channel name, the duration and the chapter list from the description.
 
-- Check the player settings and continue only when the audio track shows Japanese as the original language.
+- Check the player settings and continue only when the audio track shows Japanese or English as the original language. When the settings have no audio track item, judge the original language from the caption track label together with the title and description, and record that basis in the proofreading log.
 
-- Stop and tell the user when the original audio is not Japanese and they did not ask for another language. In a multi-URL batch, skip that video, report the reason, and continue with the remaining videos.
+- Stop and tell the user when the original audio is neither Japanese nor English and they did not ask for another language. In a multi-URL batch, skip that video, report the reason, and continue with the remaining videos.
 
 ## Get the transcript
 
-- Open the transcript panel from the description area and select the Japanese transcript, including the auto generated one.
+- Open the transcript panel from the description area and select the transcript in the video's original language (Japanese or English), including the auto generated one.
 
 - Extract the full transcript with its timestamps and keep the raw text unchanged as the working source.
 
 - Fall back to the Wave transcript tool at https://wave.co/ja/tools/youtube-transcript only when the YouTube transcript panel is unavailable.
 
-- Set the Wave language to Japanese explicitly before fetching, because leaving the language unset returned an English transcript in testing on 2026-12-04.
+- Set the Wave language explicitly to the video's original language (Japanese or English) before fetching, because leaving the language unset returned an English transcript for a Japanese video in testing on 2026-12-04.
 
 - Respect the Wave limit of 30 uses per browser per day and tell the user when that limit blocks the fallback.
 
 - Download the Wave txt in the cloud browser, because the device browser download on 2026-12-04 produced a file that could not be read and was discarded, while the cloud browser download returned a readable file.
 
-- Prefer the Wave Japanese transcript over the YouTube panel text when both are available, because the Wave version on the 2026-12-04 test run carried far fewer systematic errors than the panel text.
+- Prefer the Wave original-language transcript over the YouTube panel text when both are available, because the Wave version on the 2026-12-04 test run carried far fewer systematic errors than the panel text.
 
 - Skip the direct `youtube-transcript-api` route from this machine, because a test on 2026-12-04 failed with a proxy connection error before any transcript data returned.
 
@@ -42,7 +42,7 @@
 
 - Proofread every transcript before saving it, because Japanese auto generated captions on the test video carried an error in roughly every one to two lines.
 
-- Load the known error patterns from [references/proofreading-dictionary.md](references/proofreading-dictionary.md) and check each pattern against its context before replacing anything.
+- For a Japanese transcript, load the known error patterns from [references/proofreading-dictionary.md](references/proofreading-dictionary.md) and check each pattern against its context before replacing anything. The dictionary covers Japanese captions only; for an English transcript, check homophones, proper nouns and numbers against the title, description and on-screen text instead.
 
 - Replace a word only when the surrounding sentence, the video title, the description or an on screen caption supports the correction.
 
@@ -62,7 +62,7 @@
 
 ## Write the commentary markdown
 
-- Write a commentary markdown file from the proofread transcript as a standard output of every run, alongside the txt file.
+- Write a commentary markdown file from the proofread transcript as a standard output of every run, alongside the txt file. Write the commentary in Japanese even when the video and transcript are in English: translate the speaker's claims faithfully, keep numbers unchanged, and give each proper noun in its original spelling at first mention, adding an established Japanese rendering when one exists.
 
 - Name the file with the full video title and the .md extension, and save it under `~/workspace/transcripts/`. Sanitize the title for use in a file name first: replace each of `/ \ : * ? " < > |` and any control character with an underscore, and trim leading and trailing spaces and dots. Apply the same sanitization to every file name built from the title. When a commentary file with the same name already exists for a different video ID, append `_<video ID>` before the .md extension instead of overwriting that other video's file.
 
@@ -70,7 +70,7 @@
 
 - Open the commentary with the conclusion first, stating the speaker's central claim in bold before any detail.
 
-- Follow the flow of the video in time order after the opening, and give each chapter a heading that names its content and carries its start timestamp.
+- Follow the flow of the video in time order after the opening, and give each chapter a Japanese heading that names its content and carries its start timestamp. When the video's own chapter titles are in English, put the original chapter title in parentheses after the Japanese heading.
 
 - Keep paragraphs short, put the key claims in bold, and carry numbers inside the narrative instead of isolating them in tables in the main body.
 
@@ -96,7 +96,7 @@
 
 - Create `~/workspace/transcripts/` first when it does not exist.
 
-- Save the proofread transcript as a txt file under `~/workspace/transcripts/` with a file name built from the sanitized video title, the video ID and the language code ja. When a Drive file for the same video already exists, update it in place so its link stays the same, as with the commentary markdown below.
+- Save the proofread transcript as a txt file under `~/workspace/transcripts/` with a file name built from the sanitized video title, the video ID and the transcript language code (ja for Japanese, en for English). When a Drive file for the same video already exists, update it in place so its link stays the same, as with the commentary markdown below.
 
 - Save the commentary markdown under `~/workspace/transcripts/` as well, and update the existing Drive file in place when a version of it already exists, so its link stays the same.
 
@@ -108,7 +108,7 @@
 
 ## Report the result
 
-- Report the video title, the transcript language, the Drive file names and the Drive links the get calls returned, for both the txt file and the commentary markdown file. For a multi-URL batch, report each processed video this way and list each skipped video with its reason.
+- Report the video title, the transcript language, that the commentary is in Japanese, the Drive file names and the Drive links the get calls returned, for both the txt file and the commentary markdown file. For a multi-URL batch, report each processed video this way and list each skipped video with its reason.
 
 - Summarize the proofreading with the number of corrections made and the number of items flagged as [要確認].
 
@@ -126,7 +126,7 @@
 
 - [YouTube](https://www.youtube.com/) for the video page, the player language check and the transcript panel. Carry the exact video URL into the browser task and verify the title, channel and audio track there.
 
-- [Wave YouTube transcript tool](https://wave.co/ja/tools/youtube-transcript) for the fallback transcript download in txt or srt form. Carry the video URL and set the language to Japanese explicitly before fetching.
+- [Wave YouTube transcript tool](https://wave.co/ja/tools/youtube-transcript) for the fallback transcript download in txt or srt form. Carry the video URL and set the language explicitly to the video's original language (Japanese or English) before fetching.
 
 ## Alternatives for better results
 

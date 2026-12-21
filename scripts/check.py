@@ -64,6 +64,15 @@ require(skill, "date the commentary was created", "SKILL.md")
 require(readme, "解説を作成した日付", "README.md")
 require(skill, "central topic", "SKILL.md")
 
+# Japanese commentary for Japanese and English videos.
+require(skill, "always write the commentary markdown in Japanese", "SKILL.md")
+require(skill, "Japanese or English", "SKILL.md")
+require(readme, "日本語の解説Markdown", "README.md")
+require(readme, "日本語・英語動画", "README.md")
+require(skill_yaml, "Japanese narrative commentary", "skill.yaml")
+forbid(skill, "English only when the user explicitly asks", "SKILL.md")
+forbid(readme, "日本語動画のみ", "README.md")
+
 # Timestamps are kept by default.
 require(skill, "by default", "SKILL.md")
 
