@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Consistency check for the youtube_transcript_to_drive skill repository.
+
+Verifies that README.md, SKILL.md and skill.yaml agree on the standard
+format: separator length, no appendix / verification sections, multi-URL
+handling, file-name sanitization, date and tag rules, proofreading-log
+placement, and in-place Drive updates.
+"""
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SEPARATOR = "━" * 43
+
+errors = []
+
+
+def read(name):
+    path = ROOT / name
+    if not path.is_file():
+        errors.append(f"missing file: {name}")
+        return ""
+    return path.read_text(encoding="utf-8")
+
+
+def require(text, needle, where):
+    if needle not in text:
+        errors.append(f"{where}: missing {needle!r}")
+
+
+def forbid(text, needle, where):
+    if needle in text:
+        errors.append(f"{where}: must not contain {needle!r}")
+
+
+readme = read("README.md")
+skill = read("SKILL.md")
+skill_yaml = read("skill.yaml")
+dictionary = read("references/proofreading-dictionary.md")
+
+# Separator: every run of ━ longer than one character must be exactly 43.
+for name, text in (("README.md", readme), ("SKILL.md", skill)):
+    runs = [len(m.group()) for m in re.finditer("━+", text)]
+    long_runs = [n for n in runs if n > 1]
+    if not long_runs or any(n != 43 for n in long_runs):
+        errors.append(f"{name}: separator runs must all be 43, got {runs}")
+    require(text, SEPARATOR, name)
+
+# skill.yaml must describe the current format, not the removed appendix.
+forbid(skill_yaml, "verification sections", "skill.yaml")
+require(skill_yaml, 'name: "youtube_transcript_to_drive"', "skill.yaml")
+
+# Multi-URL handling must be specified in both README and SKILL.
+require(readme, "複数のURL", "README.md")
+require(skill, "multiple URLs", "SKILL.md")
+require(skill, "continue with the rest", "SKILL.md")
+
+# File-name sanitization, date and tag rules.
+require(skill, "Sanitize the title", "SKILL.md")
+require(readme, "置き換え", "README.md")
+require(skill, "date the commentary was created", "SKILL.md")
+require(readme, "解説を作成した日付", "README.md")
+require(skill, "central topic", "SKILL.md")
+
+# Timestamps are kept by default.
+require(skill, "by default", "SKILL.md")
+
+# Proofreading log placement and naming.
+require(skill, "_proofreading-log.md", "SKILL.md")
+require(readme, "_proofreading-log.md", "README.md")
+
+# Both txt and markdown update existing Drive files in place.
+require(skill, "update it in place", "SKILL.md")
+require(skill, "update the existing Drive file in place", "SKILL.md")
+
+# The dictionary must keep its candidate-only warning.
+require(dictionary, "candidate only", "references/proofreading-dictionary.md")
+
+if errors:
+    for error in errors:
+        print(f"NG: {error}")
+    sys.exit(1)
+
+print("OK: youtube_to_md consistency check passed")

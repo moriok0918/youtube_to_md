@@ -4,6 +4,8 @@
 
 - Take the YouTube URL from the user and extract the video ID from it.
 
+- When the user gives multiple URLs, process them one at a time in the order given. Skip only a video that fails the eligibility checks below (non-Japanese original audio, no captions, private, age restricted or deleted), report the reason for that one video, and continue with the rest instead of stopping the whole batch.
+
 - Default the transcript language to Japanese for every run.
 
 - Use English only when the user explicitly asks for English in that run, and never switch to English on your own.
@@ -14,7 +16,7 @@
 
 - Check the player settings and continue only when the audio track shows Japanese as the original language.
 
-- Stop and tell the user when the original audio is not Japanese and they did not ask for another language.
+- Stop and tell the user when the original audio is not Japanese and they did not ask for another language. In a multi-URL batch, skip that video, report the reason, and continue with the remaining videos.
 
 ## Get the transcript
 
@@ -34,7 +36,7 @@
 
 - Skip the direct `youtube-transcript-api` route from this machine, because a test on 2026-12-04 failed with a proxy connection error before any transcript data returned.
 
-- Stop and tell the user when the video has no captions, is private or is age restricted, instead of inventing a transcript.
+- Stop and tell the user when the video has no captions, is private or is age restricted, instead of inventing a transcript. In a multi-URL batch, skip that video, report the reason, and continue with the remaining videos.
 
 ## Proofread the transcript
 
@@ -52,9 +54,9 @@
 
 - Join the short caption chunks into sentences, repair punctuation, remove stray spaces inside words and break the text into paragraphs at chapter boundaries.
 
-- Keep timestamps at the start of each paragraph when the user wants them, and remove them only when the user asks for plain text.
+- Keep timestamps at the start of each paragraph by default, and remove them only when the user asks for plain text without timestamps.
 
-- Write a short proofreading log that lists each correction you made and each item you flagged, and keep the log with the working files rather than inside the transcript.
+- Write a short proofreading log that lists each correction you made and each item you flagged. Save it locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_proofreading-log.md`, keep it out of the transcript itself, and do not upload it to Google Drive unless the user asks for it.
 
 - Never add content the speaker did not say, and never present the proofread text as error free when flagged items remain.
 
@@ -62,9 +64,9 @@
 
 - Write a commentary markdown file from the proofread transcript as a standard output of every run, alongside the txt file.
 
-- Name the file with the full video title and the .md extension, and save it under `~/workspace/transcripts/`.
+- Name the file with the full video title and the .md extension, and save it under `~/workspace/transcripts/`. Sanitize the title for use in a file name first: replace each of `/ \ : * ? " < > |` and any control character with an underscore, and trim leading and trailing spaces and dots. Apply the same sanitization to every file name built from the title. When a commentary file with the same name already exists for a different video ID, append `_<video ID>` before the .md extension instead of overwriting that other video's file.
 
-- Start the file with a topic tag line such as #投資, a blank line, a date line in the form date: YYYY-MM-DD, a URL line with the video URL the user gave, a blank line, a separator line of 43 ━ characters, a blank line, and the heading Muse の回答.
+- Start the file with a single topic tag line with no spaces, chosen from the video's central topic (such as #投資 for an investment video; use the tag the user specified when they give one), a blank line, a date line in the form date: YYYY-MM-DD carrying the date the commentary was created in the user's local timezone, a URL line with the video URL the user gave, a blank line, a separator line of 43 ━ characters, a blank line, and the heading Muse の回答.
 
 - Open the commentary with the conclusion first, stating the speaker's central claim in bold before any detail.
 
@@ -92,7 +94,9 @@
 
 ## Save to Google Drive
 
-- Save the proofread transcript as a txt file under `~/workspace/transcripts/` with a file name built from the video title, the video ID and the language code ja.
+- Create `~/workspace/transcripts/` first when it does not exist.
+
+- Save the proofread transcript as a txt file under `~/workspace/transcripts/` with a file name built from the sanitized video title, the video ID and the language code ja. When a Drive file for the same video already exists, update it in place so its link stays the same, as with the commentary markdown below.
 
 - Save the commentary markdown under `~/workspace/transcripts/` as well, and update the existing Drive file in place when a version of it already exists, so its link stays the same.
 
@@ -104,7 +108,7 @@
 
 ## Report the result
 
-- Report the video title, the transcript language, the Drive file names and the Drive links the get calls returned, for both the txt file and the commentary markdown file.
+- Report the video title, the transcript language, the Drive file names and the Drive links the get calls returned, for both the txt file and the commentary markdown file. For a multi-URL batch, report each processed video this way and list each skipped video with its reason.
 
 - Summarize the proofreading with the number of corrections made and the number of items flagged as [要確認].
 
@@ -128,4 +132,4 @@
 
 - Ask the user for a preferred spelling list when they run this skill often for one channel, and add their confirmed spellings to the proofreading dictionary.
 
-- Save both the raw transcript and the proofread transcript when the user wants to audit the corrections later.
+- Save both the raw transcript and the proofread transcript when the user wants to audit the corrections later. Keep the raw transcript locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_raw.txt` and do not upload it to Google Drive unless the user asks for it.
