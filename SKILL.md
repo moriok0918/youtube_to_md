@@ -20,19 +20,15 @@
 
 ## Get the transcript
 
-- Open the transcript panel from the description area and select the transcript in the video's original language (Japanese or English), including the auto generated one.
+- Use the Wave transcript tool at https://wave.co/ja/tools/youtube-transcript as the default route, because the Wave version on the 2026-12-04 test run carried far fewer systematic errors than the YouTube panel text. Set the Wave language explicitly to the video's original language (Japanese or English) before fetching, because leaving the language unset returned an English transcript for a Japanese video in that test.
 
-- Extract the full transcript with its timestamps and keep the raw text unchanged as the working source.
+- Extract the full transcript with its timestamps and keep the raw text unchanged as the working source. Prefer retrieving the Wave txt download as the raw text; download it in the cloud browser, because the device browser download on 2026-12-04 produced a file that could not be read and was discarded, while the cloud browser download returned a readable file. When the download cannot be retrieved, transcribing the on-screen text is acceptable, but record that the raw text is a screen transcription and verify the line count and timestamp continuity against the screen.
 
-- Fall back to the Wave transcript tool at https://wave.co/ja/tools/youtube-transcript only when the YouTube transcript panel is unavailable.
+- Fall back to the YouTube transcript panel only when Wave is unavailable, hits its limit, or returns no transcript for the video. Open the panel from the description area and select the transcript in the video's original language (Japanese or English), including the auto generated one. Do not fetch both routes just to compare them.
 
-- Set the Wave language explicitly to the video's original language (Japanese or English) before fetching, because leaving the language unset returned an English transcript for a Japanese video in testing on 2026-12-04.
+- Respect the Wave limit of 30 uses per browser per day and tell the user when that limit forces the panel fallback or blocks acquisition.
 
-- Respect the Wave limit of 30 uses per browser per day and tell the user when that limit blocks the fallback.
-
-- Download the Wave txt in the cloud browser, because the device browser download on 2026-12-04 produced a file that could not be read and was discarded, while the cloud browser download returned a readable file.
-
-- Prefer the Wave original-language transcript over the YouTube panel text when both are available, because the Wave version on the 2026-12-04 test run carried far fewer systematic errors than the panel text.
+- Record the acquisition route in the proofreading log for every run: which route was used (Wave or YouTube panel), the reason when the panel fallback was used, how the raw text was obtained (retrieved download or screen transcription), the language setting used, and the raw line count.
 
 - Skip the direct `youtube-transcript-api` route from this machine, because a test on 2026-12-04 failed with a proxy connection error before any transcript data returned.
 
@@ -48,6 +44,8 @@
 
 - Check proper nouns against the channel name, the video title, the description and on screen text, and fix names that the captions split, shorten or never render correctly.
 
+- Replacing a captioned proper noun with a different entity's name (for example captions reading one organization's name where the context points to another) changes who the claim is about, so treat it separately from ordinary word correction. Replace it without a flag only when the audio itself was checked and confirms the replacement. Without an audio check, the captions may be misrecognizing the name or the speaker may actually have misspoken, and the two cannot be told apart from text alone: write the contextually intended name followed by a flag in the form [要確認: captions say "<captioned name>"; context suggests "<intended name>"], and record the judgment and its grounds in the proofreading log. The commentary may use the contextually intended name, as long as the log records that the replacement was not audio-confirmed.
+
 - Check every number against its context, nearby calculations and on screen slides, because caption errors in numbers change the facts.
 
 - Mark a number or name you cannot verify with [要確認] in the text and list it in the proofreading log, instead of silently changing it or dropping it.
@@ -56,7 +54,7 @@
 
 - Keep timestamps at the start of each paragraph by default, and remove them only when the user asks for plain text without timestamps.
 
-- Write a short proofreading log that lists each correction you made and each item you flagged. Save it locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_proofreading-log.md`, keep it out of the transcript itself, and do not deliver it to the user unless they ask for it.
+- Write a short proofreading log that lists each correction you made and each item you flagged, and always includes the acquisition record (route, fallback reason if any, how the raw text was obtained, language setting, raw line count) and every proper-noun replacement to a different entity with whether it was audio-confirmed. Save it locally under `~/workspace/transcripts/` as `<sanitized title>_<video ID>_proofreading-log.md`, keep it out of the transcript itself, and do not deliver it to the user unless they ask for it.
 
 - Never add content the speaker did not say, and never present the proofread text as error free when flagged items remain.
 
@@ -124,7 +122,7 @@
 
 - [YouTube](https://www.youtube.com/) for the video page, the player language check and the transcript panel. Carry the exact video URL into the browser task and verify the title, channel and audio track there.
 
-- [Wave YouTube transcript tool](https://wave.co/ja/tools/youtube-transcript) for the fallback transcript download in txt or srt form. Carry the video URL and set the language explicitly to the video's original language (Japanese or English) before fetching.
+- [Wave YouTube transcript tool](https://wave.co/ja/tools/youtube-transcript) as the default transcript route, for the transcript download in txt or srt form. Carry the video URL and set the language explicitly to the video's original language (Japanese or English) before fetching.
 
 ## Alternatives for better results
 

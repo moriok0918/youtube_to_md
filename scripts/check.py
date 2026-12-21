@@ -90,6 +90,18 @@ require(skill_yaml, "chat attachment", "skill.yaml")
 forbid(skill, "Save to Google Drive", "SKILL.md")
 forbid(readme, "Google Driveへ保存され", "README.md")
 
+# Single default acquisition route (Wave), panel fallback, log record.
+require(skill, "as the default route", "SKILL.md")
+require(skill, "Fall back to the YouTube transcript panel only when", "SKILL.md")
+require(skill, "Record the acquisition route in the proofreading log", "SKILL.md")
+require(readme, "既定経路はWave", "README.md")
+forbid(skill, "Fall back to the Wave transcript tool", "SKILL.md")
+
+# Proper-noun replacement to a different entity needs audio confirmation.
+require(skill, "different entity's name", "SKILL.md")
+require(skill, "audio-confirmed", "SKILL.md")
+require(readme, "別実体の名前", "README.md")
+
 # The dictionary must keep its candidate-only warning.
 require(dictionary, "candidate only", "references/proofreading-dictionary.md")
 
