@@ -51,6 +51,7 @@ for name, text in (("README.md", readme), ("SKILL.md", skill)):
 # skill.yaml must describe the current format, not the removed appendix.
 forbid(skill_yaml, "verification sections", "skill.yaml")
 require(skill_yaml, 'name: "youtube_to_md"', "skill.yaml")
+require(skill_yaml, "include_in_prompt: false", "skill.yaml")
 
 # Multi-URL handling must be specified in both README and SKILL.
 require(readme, "複数のURL", "README.md")
