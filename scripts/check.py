@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consistency check for the youtube_transcript_to_drive skill repository.
+"""Consistency check for the youtube_to_md skill repository.
 
 Verifies that README.md, SKILL.md and skill.yaml agree on the standard
 format: separator length, no appendix / verification sections, multi-URL
@@ -50,7 +50,7 @@ for name, text in (("README.md", readme), ("SKILL.md", skill)):
 
 # skill.yaml must describe the current format, not the removed appendix.
 forbid(skill_yaml, "verification sections", "skill.yaml")
-require(skill_yaml, 'name: "youtube_transcript_to_drive"', "skill.yaml")
+require(skill_yaml, 'name: "youtube_to_md"', "skill.yaml")
 
 # Multi-URL handling must be specified in both README and SKILL.
 require(readme, "複数のURL", "README.md")
