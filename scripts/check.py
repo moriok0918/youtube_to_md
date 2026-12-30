@@ -91,7 +91,11 @@ require(skill_yaml, "chat attachment", "skill.yaml")
 forbid(skill, "Save to Google Drive", "SKILL.md")
 forbid(readme, "Google Driveへ保存され", "README.md")
 
-# Single default acquisition route (Wave), panel fallback, log record.
+# Single default acquisition route (Wave API), fallbacks, log record.
+wave_client = read("scripts/wave_transcript.py")
+require(wave_client, "https://wave.co/api/tools/youtube-transcript", "scripts/wave_transcript.py")
+require(skill, "scripts/wave_transcript.py", "SKILL.md")
+require(readme, "scripts/wave_transcript.py", "README.md")
 require(skill, "as the default route", "SKILL.md")
 require(skill, "Fall back to the YouTube transcript panel only when", "SKILL.md")
 require(skill, "Record the acquisition route in the proofreading log", "SKILL.md")
